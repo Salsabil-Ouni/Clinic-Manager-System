@@ -1,0 +1,100 @@
+<div style="max-width:680px">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a routerLink="/patients" class="btn-back"><i class="bi bi-arrow-left"></i></a>
+    <div>
+      <h1 class="page-title mb-0">{{ isEdit ? 'Modifier le patient' : 'Nouveau patient' }}</h1>
+      <div class="page-subtitle">{{ isEdit ? 'Mettre à jour les informations' : 'Remplir le formulaire ci-dessous' }}</div>
+    </div>
+  </div>
+
+  <div class="card" *ngIf="error">
+    <div class="card-body py-2 px-3" style="background:#fef2f2;border-color:#fecaca;border-radius:var(--radius)">
+      <i class="bi bi-exclamation-circle-fill text-danger me-2"></i>
+      <span style="color:#dc2626;font-size:.875rem">{{ error }}</span>
+    </div>
+  </div>
+
+  <div class="card mt-0" [class.mt-3]="error">
+    <form [formGroup]="form" (ngSubmit)="submit()">
+
+      <div class="card-body">
+        <div class="form-section">
+          <div class="form-section-title">Identité</div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-600 small">Nom <span class="text-danger">*</span></label>
+              <div class="input-with-icon">
+                <i class="bi bi-person icon"></i>
+                <input formControlName="nom" class="form-control" placeholder="Nom de famille"
+                       [class.is-invalid]="isInvalid('nom')">
+              </div>
+              <div class="invalid-feedback">Champ requis</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-600 small">Prénom <span class="text-danger">*</span></label>
+              <div class="input-with-icon">
+                <i class="bi bi-person icon"></i>
+                <input formControlName="prenom" class="form-control" placeholder="Prénom"
+                       [class.is-invalid]="isInvalid('prenom')">
+              </div>
+              <div class="invalid-feedback">Champ requis</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-600 small">Date de naissance <span class="text-danger">*</span></label>
+              <div class="input-with-icon">
+                <i class="bi bi-calendar3 icon"></i>
+                <input type="date" formControlName="dateNaissance" class="form-control"
+                       [class.is-invalid]="isInvalid('dateNaissance')">
+              </div>
+              <div class="invalid-feedback">Champ requis</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Contact</div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-600 small">Téléphone <span class="text-danger">*</span></label>
+              <div class="input-with-icon">
+                <i class="bi bi-telephone icon"></i>
+                <input formControlName="telephone" class="form-control" placeholder="Ex: 22 000 000"
+                       [class.is-invalid]="isInvalid('telephone')">
+              </div>
+              <div class="invalid-feedback">Champ requis</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-600 small">Email</label>
+              <div class="input-with-icon">
+                <i class="bi bi-envelope icon"></i>
+                <input type="email" formControlName="email" class="form-control" placeholder="adresse@email.com">
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-600 small">Adresse</label>
+              <div class="input-with-icon">
+                <i class="bi bi-geo-alt icon"></i>
+                <input formControlName="adresse" class="form-control" placeholder="Adresse complète">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Notes médicales</div>
+          <textarea formControlName="notes" class="form-control" rows="3"
+                    placeholder="Allergies, antécédents, remarques importantes…"></textarea>
+        </div>
+      </div>
+
+      <div class="card-footer bg-transparent d-flex gap-2">
+        <button type="submit" class="btn btn-primary px-4" [disabled]="loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+          <i *ngIf="!loading" class="bi bi-check-lg me-2"></i>
+          {{ isEdit ? 'Enregistrer les modifications' : 'Créer le patient' }}
+        </button>
+        <a routerLink="/patients" class="btn" style="border:1px solid var(--border)">Annuler</a>
+      </div>
+    </form>
+  </div>
+</div>

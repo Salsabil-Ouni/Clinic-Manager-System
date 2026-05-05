@@ -1,0 +1,159 @@
+<!-- Stat cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="card stat-card stat-blue">
+      <div class="card-body d-flex align-items-center gap-3 py-3">
+        <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+        <div>
+          <div class="stat-value">{{ stats.patients }}</div>
+          <div class="stat-label">Patients enregistrés</div>
+        </div>
+      </div>
+      <a routerLink="/patients" class="stat-link">Voir tous les patients →</a>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="card stat-card stat-teal">
+      <div class="card-body d-flex align-items-center gap-3 py-3">
+        <div class="stat-icon"><i class="bi bi-calendar-check-fill"></i></div>
+        <div>
+          <div class="stat-value">{{ stats.rendezvous }}</div>
+          <div class="stat-label">RDV ce mois</div>
+        </div>
+      </div>
+      <a routerLink="/rendezvous" class="stat-link">Voir les rendez-vous →</a>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="card stat-card stat-amber">
+      <div class="card-body d-flex align-items-center gap-3 py-3">
+        <div class="stat-icon"><i class="bi bi-sun-fill"></i></div>
+        <div>
+          <div class="stat-value">{{ stats.today }}</div>
+          <div class="stat-label">Rendez-vous aujourd'hui</div>
+        </div>
+      </div>
+      <a routerLink="/rendezvous" class="stat-link">Voir le planning →</a>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="card stat-card stat-violet">
+      <div class="card-body d-flex align-items-center gap-3 py-3">
+        <div class="stat-icon"><i class="bi bi-person-badge-fill"></i></div>
+        <div>
+          <div class="stat-value">{{ stats.medecins }}</div>
+          <div class="stat-label">Médecins actifs</div>
+        </div>
+      </div>
+      <a routerLink="/medecins" class="stat-link">Voir les médecins →</a>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Upcoming appointments -->
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header justify-content-between">
+        <span><i class="bi bi-calendar3 me-2" style="color:var(--accent)"></i>Prochains rendez-vous</span>
+        <a routerLink="/rendezvous/new" class="btn btn-sm btn-primary">
+          <i class="bi bi-plus me-1"></i>Nouveau
+        </a>
+      </div>
+      <div *ngIf="rdvError" class="p-3" style="color:#dc2626;font-size:.85rem">
+        <i class="bi bi-exclamation-circle me-1"></i>{{ rdvError }}
+      </div>
+      <div *ngIf="upcomingRdv.length; else noRdv">
+        <table class="data-table w-100">
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Date & Heure</th>
+              <th>Médecin</th>
+              <th>Motif</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let rdv of upcomingRdv" [ngClass]="rowClass(rdv.statut)">
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="avatar avatar-sm av-blue">
+                    {{ rdv.patient?.prenom?.[0] }}{{ rdv.patient?.nom?.[0] }}
+                  </div>
+                  <span class="fw-500">{{ rdv.patient?.prenom }} {{ rdv.patient?.nom }}</span>
+                </div>
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <div>
+                    <div class="fw-500">{{ rdv.date | date:'dd/MM/yyyy' }}</div>
+                    <div style="font-size:.72rem;color:var(--text-muted)"><i class="bi bi-clock me-1"></i>{{ rdv.heure }}</div>
+                  </div>
+                  <span class="today-badge" *ngIf="isToday(rdv.date)">
+                    <i class="bi bi-star-fill" style="font-size:.55rem"></i> Aujourd'hui
+                  </span>
+                </div>
+              </td>
+              <td>
+                <div>Dr. {{ rdv.medecin?.nom }}</div>
+                <div style="font-size:.75rem;color:var(--text-muted)">{{ rdv.medecin?.specialite }}</div>
+              </td>
+              <td style="color:var(--text-muted)">{{ rdv.motif }}</td>
+              <td><span class="status-badge" [ngClass]="rdv.statut">{{ rdv.statut }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ng-template #noRdv>
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-calendar-x"></i></div>
+          <h6>Aucun rendez-vous à venir</h6>
+          <p>Les prochains rendez-vous apparaîtront ici</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- Quick actions -->
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-lightning-charge-fill me-2" style="color:#f59e0b"></i>Actions rapides</div>
+      <div class="card-body d-grid gap-2 py-3">
+        <a routerLink="/patients/new" class="btn btn-outline-primary d-flex align-items-center gap-2">
+          <i class="bi bi-person-plus-fill"></i><span>Nouveau patient</span>
+        </a>
+        <a routerLink="/rendezvous/new" class="btn d-flex align-items-center gap-2"
+           style="border:1px solid var(--border);color:#0d9488;background:#f0fdfb">
+          <i class="bi bi-calendar-plus-fill"></i><span>Nouveau rendez-vous</span>
+        </a>
+        <a routerLink="/medecins/new" class="btn d-flex align-items-center gap-2"
+           style="border:1px solid var(--border);color:#7c3aed;background:#faf5ff">
+          <i class="bi bi-person-badge-fill"></i><span>Nouveau médecin</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="bi bi-bar-chart-line-fill me-2" style="color:var(--accent)"></i>Statuts</div>
+      <div class="card-body py-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="status-badge planifié">planifié</span>
+          <span class="fw-600 text-muted small">{{ statutCounts['planifié'] }} en attente</span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="status-badge confirmé">confirmé</span>
+          <span class="fw-600 text-muted small">{{ statutCounts['confirmé'] }} confirmé{{ statutCounts['confirmé'] !== 1 ? 's' : '' }}</span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="status-badge annulé">annulé</span>
+          <span class="fw-600 text-muted small">{{ statutCounts['annulé'] }} annulé{{ statutCounts['annulé'] !== 1 ? 's' : '' }}</span>
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="status-badge terminé">terminé</span>
+          <span class="fw-600 text-muted small">{{ statutCounts['terminé'] }} terminé{{ statutCounts['terminé'] !== 1 ? 's' : '' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,78 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Médecins</h1>
+    <div class="page-subtitle">{{ medecins.length }} médecin{{ medecins.length !== 1 ? 's' : '' }} dans l'équipe</div>
+  </div>
+  <div class="d-flex align-items-center gap-3">
+    <select class="form-select form-select-sm" style="min-width:180px"
+            [(ngModel)]="selectedSpecialite" (ngModelChange)="applyFilter()">
+      <option value="">Toutes les spécialités</option>
+      <option *ngFor="let s of specialites" [value]="s">{{ s }}</option>
+    </select>
+    <a routerLink="/medecins/new" class="btn btn-primary d-flex align-items-center gap-2 text-nowrap">
+      <i class="bi bi-person-plus-fill"></i><span>Nouveau médecin</span>
+    </a>
+  </div>
+</div>
+
+<div class="spinner-overlay" *ngIf="loading"><div class="spinner-border"></div></div>
+
+<div class="row g-3" *ngIf="!loading && medecins.length">
+  <div class="col-sm-6 col-xl-4" *ngFor="let m of medecins">
+    <div class="card h-100" style="overflow:hidden">
+      <!-- Unique: gradient accent bar -->
+      <div class="medecin-card-bar"></div>
+      <div class="card-body">
+        <div class="d-flex align-items-start gap-3">
+          <!-- Photo or avatar -->
+          <div class="avatar av-teal flex-shrink-0" style="width:52px;height:52px;font-size:1.1rem">
+            <img *ngIf="$any(m).photo" [src]="photoUrl($any(m).photo)" alt="Photo"
+                 style="width:100%;height:100%;object-fit:cover">
+            <span *ngIf="!$any(m).photo">{{ m.prenom[0] }}{{ m.nom[0] }}</span>
+          </div>
+          <div class="flex-grow-1 min-w-0">
+            <div class="fw-700" style="font-size:.93rem;color:var(--text)">
+              Dr. {{ m.prenom }} {{ m.nom }}
+            </div>
+            <!-- Unique: specialty color pill -->
+            <span class="spec-badge mt-1" [ngClass]="'spec-' + m.specialite">{{ m.specialite }}</span>
+          </div>
+        </div>
+
+        <div class="mt-3 d-flex flex-column gap-1" style="font-size:.8rem;color:var(--text-muted)">
+          <div *ngIf="m.telephone" class="d-flex align-items-center gap-2">
+            <i class="bi bi-telephone-fill" style="color:var(--accent);width:13px;flex-shrink:0"></i>
+            {{ m.telephone }}
+          </div>
+          <div *ngIf="m.email" class="d-flex align-items-center gap-2">
+            <i class="bi bi-envelope-fill" style="color:var(--accent);width:13px;flex-shrink:0"></i>
+            <span class="text-truncate">{{ m.email }}</span>
+          </div>
+          <div *ngIf="!m.telephone && !m.email" class="fst-italic" style="font-size:.75rem">
+            Aucune information de contact
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer bg-transparent d-flex gap-2" style="border-color:var(--border)">
+        <a [routerLink]="['/medecins', m._id, 'edit']"
+           class="btn btn-sm flex-grow-1 d-flex align-items-center justify-content-center gap-1"
+           style="border:1px solid #fde68a;background:#fffbeb;color:#d97706">
+          <i class="bi bi-pencil"></i> Modifier
+        </a>
+        <button class="btn btn-sm d-flex align-items-center gap-1"
+                style="border:1px solid #fecaca;background:#fff5f5;color:#dc2626"
+                (click)="delete(m._id!, m.nom)">
+          <i class="bi bi-trash"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="empty-state" *ngIf="!loading && !medecins.length"
+     style="background:var(--surface);border-radius:var(--radius);border:1px solid var(--border)">
+  <div class="empty-icon"><i class="bi bi-person-badge"></i></div>
+  <h6>Aucun médecin enregistré</h6>
+  <p>Ajoutez votre premier médecin pour commencer</p>
+</div>

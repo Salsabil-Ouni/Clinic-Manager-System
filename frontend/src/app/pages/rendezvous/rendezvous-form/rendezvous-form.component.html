@@ -1,0 +1,122 @@
+<div style="max-width:680px">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a routerLink="/rendezvous" class="btn-back"><i class="bi bi-arrow-left"></i></a>
+    <div>
+      <h1 class="page-title mb-0">{{ isEdit ? 'Modifier le rendez-vous' : 'Nouveau rendez-vous' }}</h1>
+      <div class="page-subtitle">{{ isEdit ? 'Modifier les informations du rendez-vous' : 'Planifier un nouveau rendez-vous' }}</div>
+    </div>
+  </div>
+
+  <div class="card mb-3" *ngIf="error"
+       style="background:#fef2f2;border-color:#fecaca">
+    <div class="card-body py-2 px-3">
+      <i class="bi bi-exclamation-circle-fill text-danger me-2"></i>
+      <span style="color:#dc2626;font-size:.875rem">{{ error }}</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="card-body">
+
+        <div class="form-section">
+          <div class="form-section-title">Participants</div>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label fw-600 small">Patient <span class="text-danger">*</span></label>
+              <div class="input-with-icon">
+                <i class="bi bi-person icon"></i>
+                <select formControlName="patient" class="form-select" [class.is-invalid]="isInvalid('patient')">
+                  <option value="">Sélectionner un patient…</option>
+                  <option *ngFor="let p of patients" [value]="p._id">
+                    {{ p.nom }} {{ p.prenom }} — {{ p.numeroDossier }}
+                  </option>
+                </select>
+              </div>
+              <div class="invalid-feedback">Veuillez sélectionner un patient</div>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-600 small">Médecin <span class="text-danger">*</span></label>
+              <div class="input-with-icon">
+                <i class="bi bi-person-badge icon"></i>
+                <select formControlName="medecin" class="form-select" [class.is-invalid]="isInvalid('medecin')">
+                  <option value="">Sélectionner un médecin…</option>
+                  <option *ngFor="let m of medecins" [value]="m._id">
+                    Dr. {{ m.nom }} {{ m.prenom }} — {{ m.specialite }}
+                  </option>
+                </select>
+              </div>
+              <div class="invalid-feedback">Veuillez sélectionner un médecin</div>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="availabilityWarning" class="alert d-flex align-items-center gap-2 py-2 px-3 mb-0"
+             style="background:#fffbeb;border:1px solid #fcd34d;border-radius:var(--radius);font-size:.85rem;color:#92400e">
+          <i class="bi bi-exclamation-triangle-fill" style="color:#d97706;flex-shrink:0"></i>
+          {{ availabilityWarning }}
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Date et heure</div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-600 small">Date <span class="text-danger">*</span></label>
+              <div class="input-with-icon">
+                <i class="bi bi-calendar3 icon"></i>
+                <input type="date" formControlName="date" class="form-control" [class.is-invalid]="isInvalid('date')">
+              </div>
+              <div class="invalid-feedback">Date requise</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-600 small">Heure <span class="text-danger">*</span></label>
+              <div class="input-with-icon">
+                <i class="bi bi-clock icon"></i>
+                <input type="time" formControlName="heure" class="form-control" [class.is-invalid]="isInvalid('heure')">
+              </div>
+              <div class="invalid-feedback">Heure requise</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Consultation</div>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label fw-600 small">Motif <span class="text-danger">*</span></label>
+              <div class="input-with-icon">
+                <i class="bi bi-chat-text icon"></i>
+                <input formControlName="motif" class="form-control" placeholder="Ex: Consultation générale, suivi diabète…"
+                       [class.is-invalid]="isInvalid('motif')">
+              </div>
+              <div class="invalid-feedback">Motif requis</div>
+            </div>
+            <div class="col-md-6" *ngIf="isEdit">
+              <label class="form-label fw-600 small">Statut</label>
+              <select formControlName="statut" class="form-select">
+                <option value="planifié">Planifié</option>
+                <option value="confirmé">Confirmé</option>
+                <option value="annulé">Annulé</option>
+                <option value="terminé">Terminé</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-600 small">Notes</label>
+              <textarea formControlName="notes" class="form-control" rows="2"
+                        placeholder="Observations, instructions particulières…"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer bg-transparent d-flex gap-2">
+        <button type="submit" class="btn btn-primary px-4" [disabled]="loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+          <i *ngIf="!loading" class="bi bi-check-lg me-2"></i>
+          {{ isEdit ? 'Enregistrer les modifications' : 'Créer le rendez-vous' }}
+        </button>
+        <a routerLink="/rendezvous" class="btn" style="border:1px solid var(--border)">Annuler</a>
+      </div>
+    </form>
+  </div>
+</div>

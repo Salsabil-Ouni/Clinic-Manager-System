@@ -1,0 +1,120 @@
+<div style="max-width:620px">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a routerLink="/medecins" class="btn-back"><i class="bi bi-arrow-left"></i></a>
+    <div>
+      <h1 class="page-title mb-0">{{ isEdit ? 'Modifier le médecin' : 'Nouveau médecin' }}</h1>
+      <div class="page-subtitle">{{ isEdit ? 'Mettre à jour le profil' : 'Ajouter un médecin à l\'équipe' }}</div>
+    </div>
+  </div>
+
+  <div class="card mb-3" *ngIf="error" style="background:#fef2f2;border-color:#fecaca">
+    <div class="card-body py-2 px-3">
+      <i class="bi bi-exclamation-circle-fill text-danger me-2"></i>
+      <span style="color:#dc2626;font-size:.875rem">{{ error }}</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="card-body">
+
+        <!-- Photo section -->
+        <div class="form-section">
+          <div class="form-section-title">Photo de profil</div>
+          <div class="d-flex align-items-center gap-4">
+            <div class="position-relative" style="flex-shrink:0">
+              <div class="avatar av-teal" style="width:88px;height:88px;font-size:2rem">
+                <img *ngIf="photoSrc()" [src]="photoSrc()" alt="Photo"
+                     style="width:100%;height:100%;object-fit:cover">
+                <span *ngIf="!photoSrc()">
+                  {{ form.get('prenom')?.value?.[0] || '?' }}{{ form.get('nom')?.value?.[0] || '' }}
+                </span>
+              </div>
+              <button *ngIf="previewUrl" type="button"
+                      class="position-absolute d-flex align-items-center justify-content-center"
+                      style="width:22px;height:22px;border-radius:50%;background:#dc2626;color:#fff;border:2px solid #fff;top:-4px;right:-4px;cursor:pointer"
+                      (click)="removePhoto()">
+                <i class="bi bi-x" style="font-size:.65rem"></i>
+              </button>
+            </div>
+            <div>
+              <label class="btn btn-sm d-flex align-items-center gap-2 mb-2"
+                     style="border:1px solid var(--border);background:var(--surface);color:#374151;cursor:pointer">
+                <i class="bi bi-upload"></i> Choisir une photo
+                <input type="file" class="d-none" accept="image/*" (change)="onFileChange($event)">
+              </label>
+              <div style="font-size:.75rem;color:var(--text-muted)">JPG, PNG, WebP · Max 2 Mo</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Identity -->
+        <div class="form-section">
+          <div class="form-section-title">Identité</div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-600 small">Nom <span class="text-danger">*</span></label>
+              <div class="input-with-icon">
+                <i class="bi bi-person icon"></i>
+                <input formControlName="nom" class="form-control" placeholder="Nom de famille"
+                       [class.is-invalid]="isInvalid('nom')">
+              </div>
+              <div class="invalid-feedback">Champ requis</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-600 small">Prénom <span class="text-danger">*</span></label>
+              <div class="input-with-icon">
+                <i class="bi bi-person icon"></i>
+                <input formControlName="prenom" class="form-control" placeholder="Prénom"
+                       [class.is-invalid]="isInvalid('prenom')">
+              </div>
+              <div class="invalid-feedback">Champ requis</div>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-600 small">Spécialité <span class="text-danger">*</span></label>
+              <div class="input-with-icon">
+                <i class="bi bi-award icon"></i>
+                <select formControlName="specialite" class="form-select" [class.is-invalid]="isInvalid('specialite')">
+                  <option value="">Choisir une spécialité…</option>
+                  <option *ngFor="let s of specialites" [value]="s">{{ s }}</option>
+                </select>
+              </div>
+              <div class="invalid-feedback">Champ requis</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact -->
+        <div class="form-section">
+          <div class="form-section-title">Contact</div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-600 small">Téléphone</label>
+              <div class="input-with-icon">
+                <i class="bi bi-telephone icon"></i>
+                <input formControlName="telephone" class="form-control" placeholder="Ex: 71 000 000">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-600 small">Email</label>
+              <div class="input-with-icon">
+                <i class="bi bi-envelope icon"></i>
+                <input type="email" formControlName="email" class="form-control" placeholder="email@clinique.tn">
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="card-footer bg-transparent d-flex gap-2">
+        <button type="submit" class="btn btn-primary px-4" [disabled]="loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+          <i *ngIf="!loading" class="bi bi-check-lg me-2"></i>
+          {{ isEdit ? 'Enregistrer les modifications' : 'Ajouter le médecin' }}
+        </button>
+        <a routerLink="/medecins" class="btn" style="border:1px solid var(--border)">Annuler</a>
+      </div>
+    </form>
+  </div>
+</div>

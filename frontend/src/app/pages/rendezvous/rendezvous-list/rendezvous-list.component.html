@@ -1,0 +1,145 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Rendez-vous</h1>
+    <div class="page-subtitle">{{ rendezvous.length }} résultat{{ rendezvous.length !== 1 ? 's' : '' }}</div>
+  </div>
+  <a routerLink="/rendezvous/new" class="btn btn-primary d-flex align-items-center gap-2">
+    <i class="bi bi-calendar-plus-fill"></i><span>Nouveau RDV</span>
+  </a>
+</div>
+
+<!-- Filters -->
+<div class="filter-bar">
+  <div style="flex:0 0 160px">
+    <label class="form-label fw-600 small mb-1">Date début</label>
+    <input type="date" [(ngModel)]="filters.dateDebut" class="form-control"
+           [style.color]="filters.dateDebut ? '#1a2332' : 'transparent'">
+  </div>
+  <div style="flex:0 0 160px">
+    <label class="form-label fw-600 small mb-1">Date fin</label>
+    <input type="date" [(ngModel)]="filters.dateFin" class="form-control"
+           [style.color]="filters.dateFin ? '#1a2332' : 'transparent'">
+  </div>
+  <div style="flex:0 0 200px">
+    <label class="form-label fw-600 small mb-1">Médecin</label>
+    <select class="form-select" [(ngModel)]="filters.medecinId">
+      <option value="">Tous les médecins</option>
+      <option *ngFor="let m of medecins" [value]="m._id">Dr. {{ m.nom }} {{ m.prenom }}</option>
+    </select>
+  </div>
+  <div style="flex:0 0 145px">
+    <label class="form-label fw-600 small mb-1">Statut</label>
+    <select class="form-select" [(ngModel)]="filters.statut">
+      <option value="">Tous</option>
+      <option value="planifié">Planifié</option>
+      <option value="confirmé">Confirmé</option>
+      <option value="annulé">Annulé</option>
+      <option value="terminé">Terminé</option>
+    </select>
+  </div>
+  <div class="d-flex gap-2 align-self-end" style="flex:0 0 auto">
+    <button class="btn btn-primary d-flex align-items-center gap-1" (click)="load()">
+      <i class="bi bi-funnel-fill"></i> Filtrer
+    </button>
+    <button class="btn d-flex align-items-center gap-1" style="border:1px solid var(--border)" (click)="resetFilters()">
+      <i class="bi bi-arrow-counterclockwise"></i> Reset
+    </button>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="card">
+  <div class="spinner-overlay" *ngIf="loading"><div class="spinner-border"></div></div>
+
+  <table class="data-table w-100" *ngIf="!loading && rendezvous.length">
+    <thead>
+      <tr>
+        <th>Patient</th>
+        <th>Date & Heure</th>
+        <th>Médecin</th>
+        <th>Motif</th>
+        <th>Statut</th>
+        <th style="text-align:right">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let rdv of rendezvous" [ngClass]="rowClass(rdv.statut)">
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            <div class="avatar avatar-sm av-blue">
+              {{ rdv.patient?.prenom?.[0] }}{{ rdv.patient?.nom?.[0] }}
+            </div>
+            <div>
+              <a [routerLink]="['/patients', rdv.patient?._id]"
+                 class="fw-600 text-decoration-none" style="color:var(--text)">
+                {{ rdv.patient?.nom }} {{ rdv.patient?.prenom }}
+              </a>
+              <div style="font-size:.7rem;color:var(--text-muted)">{{ rdv.patient?.numeroDossier || '—' }}</div>
+            </div>
+          </div>
+        </td>
+
+        <td>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <div>
+              <div class="fw-500">{{ rdv.date | date:'dd/MM/yyyy' }}</div>
+              <div style="font-size:.72rem;color:var(--text-muted)">
+                <i class="bi bi-clock me-1"></i>{{ rdv.heure }}
+              </div>
+            </div>
+            <!-- Unique: today badge -->
+            <span class="today-badge" *ngIf="isToday(rdv.date)">
+              <i class="bi bi-star-fill" style="font-size:.55rem"></i> Aujourd'hui
+            </span>
+          </div>
+        </td>
+
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            <div class="avatar avatar-sm av-teal">
+              {{ rdv.medecin?.prenom?.[0] }}{{ rdv.medecin?.nom?.[0] }}
+            </div>
+            <div>
+              <div style="font-size:.82rem;font-weight:500">Dr. {{ rdv.medecin?.nom }}</div>
+              <span class="spec-badge" [ngClass]="'spec-' + rdv.medecin?.specialite">
+                {{ rdv.medecin?.specialite }}
+              </span>
+            </div>
+          </div>
+        </td>
+
+        <td style="color:var(--text-muted);font-size:.83rem;max-width:160px">
+          <div class="text-truncate">{{ rdv.motif }}</div>
+        </td>
+
+        <td><span class="status-badge" [ngClass]="rdv.statut">{{ rdv.statut }}</span></td>
+
+        <td>
+          <div class="d-flex gap-1 justify-content-end align-items-center">
+            <select class="form-select form-select-sm" style="width:120px;font-size:.75rem"
+                    [value]="rdv.statut" (change)="changeStatut(rdv._id, $any($event.target).value)">
+              <option value="planifié">Planifié</option>
+              <option value="confirmé">Confirmé</option>
+              <option value="annulé">Annulé</option>
+              <option value="terminé">Terminé</option>
+            </select>
+            <a [routerLink]="['/rendezvous', rdv._id, 'edit']" class="btn btn-sm"
+               style="border:1px solid #fde68a;background:#fffbeb;color:#d97706">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <button class="btn btn-sm" style="border:1px solid #fecaca;background:#fff5f5;color:#dc2626"
+                    (click)="delete(rdv._id)">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="empty-state" *ngIf="!loading && !rendezvous.length">
+    <div class="empty-icon"><i class="bi bi-calendar-x"></i></div>
+    <h6>Aucun rendez-vous trouvé</h6>
+    <p>Essayez de modifier les filtres ou créez un nouveau rendez-vous</p>
+  </div>
+</div>
